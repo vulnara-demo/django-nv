@@ -4,7 +4,7 @@
 # \__,_|/ \__,_|_||_\__, \___(_)_||_\_/
 #     |__/          |___/
 #
-#			INSECURE APPLICATION WARNING
+#                       INSECURE APPLICATION WARNING
 #
 # django.nV is a PURPOSELY INSECURE web-application
 # meant to demonstrate Django security problems
@@ -12,16 +12,12 @@
 # from django.nV for use in another web application!
 #
 
-from django.conf.urls import patterns, include, url
+from django.urls import include, path, re_path
 from django.contrib import admin
+from taskManager import views
 
-urlpatterns = patterns('',
-                       url(r'^$',
-                           'taskManager.views.index',
-                           name='index'),
-                       url(r'^taskManager/',
-                           include('taskManager.taskManager_urls',
-                                   namespace="taskManager")),
-                       url(r'^admin/',
-                           include(admin.site.urls)),
-                      )
+urlpatterns = [
+    re_path(r'^$', views.index, name='index'),
+    path('taskManager/', include(('taskManager.taskManager_urls', 'taskManager'), namespace="taskManager")),
+    path('admin/', admin.site.urls),
+]

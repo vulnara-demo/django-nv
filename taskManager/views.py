@@ -4,7 +4,7 @@
 # \__,_|/ \__,_|_||_\__, \___(_)_||_\_/
 #     |__/          |___/
 #
-#			INSECURE APPLICATION WARNING
+#                       INSECURE APPLICATION WARNING
 #
 # django.nV is a PURPOSELY INSECURE web-application
 # meant to demonstrate Django security problems
@@ -17,10 +17,9 @@ import mimetypes
 import os
 import codecs
 
-from django.shortcuts import render, render_to_response, redirect
+from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.utils import timezone
-from django.template import RequestContext
 from django.db import connection
 
 from django.views.decorators.csrf import csrf_exempt
@@ -41,7 +40,7 @@ def manage_tasks(request, project_id):
     user = request.user
     proj = Project.objects.get(pk=project_id)
 
-    if user.is_authenticated():
+    if user.is_authenticated:
 
         if user.has_perm('can_change_task'):
 
@@ -57,13 +56,13 @@ def manage_tasks(request, project_id):
 
                 return redirect('/taskManager/')
             else:
-                return render_to_response(
+                return render(
+                    request,
                     'taskManager/manage_tasks.html',
                     {
                         'tasks': Task.objects.filter(
                             project=proj).order_by('title'),
-                        'users': User.objects.order_by('date_joined')},
-                    RequestContext(request))
+                        'users': User.objects.order_by('date_joined')})
 
         else:
             return redirect('/taskManager/', {'permission': False})
@@ -75,7 +74,7 @@ def manage_projects(request):
 
     user = request.user
 
-    if user.is_authenticated():
+    if user.is_authenticated:
         logged_in = True
 
         if user.has_perm('can_change_group'):
@@ -93,13 +92,13 @@ def manage_projects(request):
                 return redirect('/taskManager/')
             else:
 
-                return render_to_response(
+                return render(
+                    request,
                     'taskManager/manage_projects.html',
                     {
                         'projects': Project.objects.order_by('title'),
                         'users': User.objects.order_by('date_joined'),
-                        'logged_in': logged_in},
-                    RequestContext(request))
+                        'logged_in': logged_in})
 
         else:
             return redirect('/taskManager/', {'permission': False})
@@ -113,7 +112,7 @@ def manage_groups(request):
 
     user = request.user
 
-    if user.is_authenticated():
+    if user.is_authenticated:
 
         user_list = User.objects.order_by('date_joined')
 
@@ -136,29 +135,29 @@ def manage_groups(request):
                     return redirect('/taskManager/', {'permission': False})
                 specified_user.groups.add(grp)
                 specified_user.save()
-                return render_to_response(
+                return render(
+                    request,
                     'taskManager/manage_groups.html',
                     {
                         'users': user_list,
                         'groups_changed': True,
-                        'logged_in': True},
-                    RequestContext(request))
+                        'logged_in': True})
             else:
-                return render_to_response(
+                return render(
+                    request,
                     'taskManager/manage_groups.html',
                     {
                         'users': user_list,
-                        'logged_in': True},
-                    RequestContext(request))
+                        'logged_in': True})
 
         else:
             if user.has_perm('can_change_group'):
-                return render_to_response(
+                return render(
+                    request,
                     'taskManager/manage_groups.html',
                     {
                         'users': user_list,
-                        'logged_in': True},
-                    RequestContext(request))
+                        'logged_in': True})
             else:
                 return redirect('/taskManager/', {'permission': False})
 
@@ -197,8 +196,8 @@ def upload(request, project_id):
             form = ProjectFileForm()
     else:
         form = ProjectFileForm()
-    return render_to_response(
-        'taskManager/upload.html', {'form': form}, RequestContext(request))
+    return render(
+        request, 'taskManager/upload.html', {'form': form})
 
 # A4: Insecure Direct Object Reference (IDOR)
 
@@ -227,9 +226,9 @@ def download_profile_pic(request, user_id):
         return redirect('/static/taskManager/uploads/default.png')
     #filename = user.get_full_name()+"."+filepath.split(".")[-1]
     # try:
-    #	abspath = open(filepath, 'rb')
+    #   abspath = open(filepath, 'rb')
     # except:
-    #	abspath = open("./taskmanager"+filepath, 'rb')
+    #   abspath = open("./taskmanager"+filepath, 'rb')
     #response = HttpResponse(content=abspath.read())
     #response['Content-Type']= mimetypes.guess_type(filepath)[0]
     # return response
@@ -476,7 +475,7 @@ def index(request):
         if(project.users_assigned.filter(username=request.user.username)).exists():
             list_to_show.append(project)
 
-    if request.user.is_authenticated():
+    if request.user.is_authenticated:
         return redirect("/taskManager/dashboard")
     else:
         return render(
@@ -596,7 +595,7 @@ def task_details(request, project_id, task_id):
 
     logged_in = True
 
-    if not request.user.is_authenticated():
+    if not request.user.is_authenticated:
         logged_in = False
 
     admin_level = False
